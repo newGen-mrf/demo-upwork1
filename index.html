@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Origins – Korea & Taiwan</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a12;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* INTRO SCREEN */
+  #intro {
+    position: fixed; inset: 0;
+    background: #0a0a12;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    transition: opacity 0.8s ease;
+  }
+  #intro h1 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #e8c97a, #f4a261, #e76f51);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  #intro p {
+    color: #888;
+    font-size: 1.1rem;
+    margin-bottom: 2.5rem;
+  }
+  #intro button {
+    background: linear-gradient(135deg, #e8c97a, #f4a261);
+    color: #0a0a12;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  #intro button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(232, 201, 122, 0.4);
+  }
+  #intro.hidden { opacity: 0; pointer-events: none; }
+
+  /* MAIN */
+  main {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    opacity: 0;
+    transition: opacity 1s ease 0.5s;
+  }
+  main.visible { opacity: 1; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  header .label {
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #e8c97a;
+    margin-bottom: 12px;
+  }
+  header h2 {
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+  header h2 span { color: #e8c97a; }
+
+  /* GLOBE CONTAINER */
+  #globe-wrap {
+    position: relative;
+    width: min(560px, 90vw);
+    height: min(560px, 90vw);
+    margin: 0 auto 60px;
+  }
+
+  canvas#globe {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+  }
+
+  /* PRODUCT CARDS */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    width: min(900px, 90vw);
+    margin-bottom: 60px;
+  }
+
+  .card {
+    background: #13131f;
+    border: 1px solid #222236;
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.3s;
+  }
+  .card:hover { border-color: #e8c97a44; }
+  .card.visible { opacity: 1; transform: translateY(0); }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .card.korea::before { background: linear-gradient(90deg, #cd2e3a, #003478); }
+  .card.taiwan::before { background: linear-gradient(90deg, #fe0000, #000095); }
+
+  .card-flag {
+    font-size: 2.5rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .card-country {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #e8c97a;
+    margin-bottom: 8px;
+  }
+  .card-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .card-desc {
+    color: #888;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stat {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #e8c97a;
+    margin-bottom: 2px;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* PROCESS TIMELINE */
+  .timeline-section {
+    width: min(900px, 90vw);
+    margin-bottom: 60px;
+  }
+  .section-title {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #e8c97a;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .timeline {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 40px; right: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, #e8c97a33, #e8c97a88, #e8c97a33);
+  }
+
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .step.visible { opacity: 1; transform: translateY(0); }
+
+  .step-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #13131f;
+    border: 1px solid #e8c97a55;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 14px;
+    position: relative; z-index: 1;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .step:hover .step-icon {
+    border-color: #e8c97a;
+    box-shadow: 0 0 20px rgba(232, 201, 122, 0.3);
+  }
+  .step-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .step-sub {
+    font-size: 0.72rem;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  /* QUALITY BADGE */
+  .badge-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 60px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .badge-row.visible { opacity: 1; }
+
+  .badge {
+    background: #13131f;
+    border: 1px solid #222236;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-size: 0.82rem;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #e8c97a;
+  }
+
+  /* CTA */
+  .cta {
+    text-align: center;
+    padding: 48px 40px;
+    background: #13131f;
+    border: 1px solid #222236;
+    border-radius: 24px;
+    width: min(600px, 90vw);
+    margin-bottom: 40px;
+  }
+  .cta h3 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .cta h3 span { color: #e8c97a; }
+  .cta p { color: #666; margin-bottom: 28px; font-size: 0.95rem; }
+  .cta-btn {
+    background: linear-gradient(135deg, #e8c97a, #f4a261);
+    color: #0a0a12;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .cta-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 24px rgba(232, 201, 122, 0.4);
+  }
+
+  footer {
+    color: #333;
+    font-size: 0.8rem;
+    padding-bottom: 40px;
+  }
+
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+    .timeline { flex-direction: column; align-items: center; gap: 24px; }
+    .timeline::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <h1>Crafted at the Source</h1>
+  <p>Premium products. Two nations. One standard.</p>
+  <button onclick="startExperience()">Explore Origins →</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+  <header>
+    <p class="label">Manufacturing Excellence</p>
+    <h2>Where Quality <span>Begins</span></h2>
+  </header>
+
+  <!-- GLOBE -->
+  <div id="globe-wrap">
+    <canvas id="globe"></canvas>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards">
+    <div class="card korea" id="card-korea">
+      <span class="card-flag">🇰🇷</span>
+      <p class="card-country">South Korea</p>
+      <h3 class="card-title">Advanced Manufacturing</h3>
+      <p class="card-desc">Home to world-class precision engineering, cutting-edge electronics, and rigorous quality control standards that set global benchmarks.</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value">ISO 9001</div>
+          <div class="stat-label">Certified</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">40+ yrs</div>
+          <div class="stat-label">Expertise</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">99.8%</div>
+          <div class="stat-label">QC Pass Rate</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">Global</div>
+          <div class="stat-label">Export Network</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card taiwan" id="card-taiwan">
+      <span class="card-flag">🇹🇼</span>
+      <p class="card-country">Taiwan</p>
+      <h3 class="card-title">Precision & Innovation</h3>
+      <p class="card-desc">A global leader in high-precision manufacturing, semiconductor technology, and component production trusted by the world's leading brands.</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value">ISO 9001</div>
+          <div class="stat-label">Certified</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">50+ yrs</div>
+          <div class="stat-label">Expertise</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">99.9%</div>
+          <div class="stat-label">QC Pass Rate</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">150+</div>
+          <div class="stat-label">Countries Served</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCESS TIMELINE -->
+  <div class="timeline-section">
+    <p class="section-title">From Factory to You</p>
+    <div class="timeline">
+      <div class="step" id="step1">
+        <div class="step-icon">🏭</div>
+        <div class="step-label">Source</div>
+        <div class="step-sub">Raw materials<br>locally verified</div>
+      </div>
+      <div class="step" id="step2">
+        <div class="step-icon">⚙️</div>
+        <div class="step-label">Manufacture</div>
+        <div class="step-sub">Precision<br>engineering</div>
+      </div>
+      <div class="step" id="step3">
+        <div class="step-icon">🔬</div>
+        <div class="step-label">Quality Check</div>
+        <div class="step-sub">Multi-stage<br>inspection</div>
+      </div>
+      <div class="step" id="step4">
+        <div class="step-icon">📦</div>
+        <div class="step-label">Package</div>
+        <div class="step-sub">Secure &<br>sustainable</div>
+      </div>
+      <div class="step" id="step5">
+        <div class="step-icon">✈️</div>
+        <div class="step-label">Ship</div>
+        <div class="step-sub">Global<br>delivery</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BADGES -->
+  <div class="badge-row" id="badges">
+    <div class="badge"><span class="badge-dot"></span>ISO 9001 Certified</div>
+    <div class="badge"><span class="badge-dot"></span>Conflict-Free Materials</div>
+    <div class="badge"><span class="badge-dot"></span>Fully Traceable Supply Chain</div>
+    <div class="badge"><span class="badge-dot"></span>Carbon Offset Shipping</div>
+    <div class="badge"><span class="badge-dot"></span>30-Day Quality Guarantee</div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <h3>Built to Last. <span>Proven at Source.</span></h3>
+    <p>Every product carries the precision of Korean and Taiwanese craftsmanship.</p>
+    <button class="cta-btn">Shop the Collection</button>
+  </div>
+
+  <footer>© 2025 Product Origins Demo</footer>
+</main>
+
+<script>
+/* ── INTRO → MAIN ── */
+function startExperience() {
+  document.getElementById('intro').classList.add('hidden');
+  const main = document.getElementById('main');
+  main.classList.add('visible');
+  setTimeout(initGlobe, 600);
+  setTimeout(animateCards, 1000);
+  setTimeout(animateSteps, 1600);
+  setTimeout(() => document.getElementById('badges').classList.add('visible'), 2200);
+}
+
+/* ── GLOBE ── */
+function initGlobe() {
+  const canvas = document.getElementById('globe');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const size = canvas.parentElement.offsetWidth;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  ctx.scale(dpr, dpr);
+  const W = size, H = size, cx = W/2, cy = H/2, R = W/2 - 10;
+
+  let angle = 0;
+
+  // Simplified dot-map coordinates (lat/lng) for Asia-Pacific region
+  const dots = [];
+  for (let lat = -80; lat <= 80; lat += 8) {
+    for (let lng = -180; lng <= 180; lng += 8) {
+      dots.push([lat * Math.PI/180, lng * Math.PI/180]);
+    }
+  }
+
+  // Key cities
+  const locations = [
+    { name: 'Seoul', lat: 37.56, lng: 126.97, color: '#cd2e3a', flag: '🇰🇷' },
+    { name: 'Taipei', lat: 25.03, lng: 121.56, color: '#fe0000', flag: '🇹🇼' },
+  ];
+
+  function project(lat, lng, rot) {
+    const φ = lat * Math.PI/180;
+    const λ = lng * Math.PI/180 + rot;
+    const x = R * Math.cos(φ) * Math.sin(λ);
+    const y = R * Math.sin(φ);
+    const z = Math.cos(φ) * Math.cos(λ);
+    return { x: cx + x, y: cy - y, z, visible: z > 0 };
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Globe base
+    const grad = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.1, cx, cy, R);
+    grad.addColorStop(0, '#1a1a35');
+    grad.addColorStop(1, '#0a0a12');
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI*2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(232,201,122,0.06)';
+    ctx.lineWidth = 0.5;
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      const φ = lat * Math.PI/180;
+      const r2 = R * Math.cos(φ);
+      const yy = cy - R * Math.sin(φ);
+      ctx.ellipse(cx, yy, r2, r2 * 0.15, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    for (let lngLine = 0; lngLine < 360; lngLine += 30) {
+      ctx.beginPath();
+      const λ = (lngLine * Math.PI/180) + angle;
+      const xEnd = R * Math.sin(λ);
+      ctx.ellipse(cx + xEnd*0.5, cy, Math.abs(R*Math.cos(λ)), R, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+
+    // Dots
+    for (const [lat, lng] of dots) {
+      const p = project(lat, lng * 180/Math.PI, angle);
+      if (!p.visible) continue;
+      const alpha = 0.15 + p.z * 0.35;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.2, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(232,201,122,${alpha})`;
+      ctx.fill();
+    }
+
+    // Locations
+    for (const loc of locations) {
+      const p = project(loc.lat, loc.lng, angle);
+      if (!p.visible) continue;
+
+      // Pulse rings
+      const pulse = (Math.sin(Date.now() * 0.003) + 1) / 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 8 + pulse * 10, 0, Math.PI*2);
+      ctx.strokeStyle = loc.color + '66';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI*2);
+      ctx.fillStyle = loc.color;
+      ctx.fill();
+
+      // Label
+      ctx.fillStyle = '#fff';
+      ctx.font = '600 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(loc.name, p.x, p.y - 14);
+    }
+
+    // Globe border glow
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(232,201,122,0.2)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    angle += 0.004;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+/* ── CARDS ── */
+function animateCards() {
+  setTimeout(() => document.getElementById('card-korea').classList.add('visible'), 0);
+  setTimeout(() => document.getElementById('card-taiwan').classList.add('visible'), 200);
+}
+
+/* ── STEPS ── */
+function animateSteps() {
+  ['step1','step2','step3','step4','step5'].forEach((id, i) => {
+    setTimeout(() => document.getElementById(id).classList.add('visible'), i * 150);
+  });
+}
+</script>
+</body>
+</html>
